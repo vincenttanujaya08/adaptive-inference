@@ -2,7 +2,19 @@
 
 Adaptive Inference is a research project on scheduling online machine learning inference on a single CPU machine. It studies how grouping prediction requests affects throughput, tail latency, and reliability as the arrival rate changes.
 
-**Status.** The project is defining its scope. Model selection, implementation, and benchmarking are pending.
+**Status.** A one-image CPU inference baseline is available. Scheduling, API serving, and benchmarking are pending.
+
+## Run one prediction
+
+The baseline uses TorchVision's MobileNetV3-Small with `IMAGENET1K_V1` weights and one PyTorch CPU thread. It was verified with Python 3.14 on macOS arm64.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python predict.py /path/to/image.jpg
+```
+
+The command prints the top ImageNet label and its softmax score. TorchVision downloads the weights to the local PyTorch cache on the first run. Use a local image or a labeled sample from the [Imagenette validation split](https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.Imagenette.html). Images stored in `data/` are ignored by Git.
 
 ## Research question
 
@@ -21,7 +33,7 @@ The initial scope excludes GPU acceleration, distributed serving, multiple model
 
 Run each policy with the same model, inputs, CPU thread configuration, and request arrival traces. Include low, steady, bursty, and overload traffic. Report the offered request rate, successful throughput, end-to-end P50/P95/P99 latency, and the share of offered requests completed successfully within the latency objective. Report rejections, timeouts, cancellations, and other failures alongside successful requests. Measure queue wait, batch formation wait, and model execution using separate timing intervals.
 
-The model, inference runtime, and numerical latency objective are open decisions. The baseline will characterize model execution before adaptive policies are evaluated.
+The numerical latency objective is open. The baseline will characterize model execution before adaptive policies are evaluated.
 
 ## Research reference
 
